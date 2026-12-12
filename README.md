@@ -26,6 +26,11 @@ Placement_project/
 │   │   └── styles.css           # Dashboard styling
 │   └── js/
 │       └── app.js               # Interactive SVG charts, predictor, NL-to-SQL & API integration
+├── docs/
+│   ├── architecture.md          # Mermaid System Architecture, Class Diagram & 3NF ER Diagram
+│   ├── system_architecture.png  # Rendered System Architecture diagram
+│   ├── class_diagram.png        # Rendered Class & Module diagram
+│   └── generate_diagrams.py     # Script to regenerate architecture & class PNGs
 ├── data/
 │   └── Placement_Data_Full_Class.csv
 ├── db/
@@ -34,10 +39,26 @@ Placement_project/
 └── README.md
 ```
 
+## Architecture & Diagrams
+
+- Markdown (Mermaid): [`docs/architecture.md`](docs/architecture.md)
+- Mounted Web Routes (when server is running):
+  - `http://127.0.0.1:8000/architecture` — Dedicated Architecture & Class Diagram page
+  - `http://127.0.0.1:8000/architecture-assets/system_architecture.png`
+  - `http://127.0.0.1:8000/architecture-assets/class_diagram.png`
+
 ## Running Locally
+
+From Windows PowerShell:
 
 ```powershell
 py -3.12 backend/app.py
+```
+
+From WSL / Ubuntu:
+
+```bash
+py.exe -3.12 backend/app.py
 ```
 
 Then open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.

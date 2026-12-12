@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from src.config import ARTIFACTS_DIR, FRONTEND_DIR, SAMPLE_DATASET_PATH
+from src.config import ARTIFACTS_DIR, DOCS_DIR, FRONTEND_DIR, SAMPLE_DATASET_PATH
 from src.ml_pipeline import predict_student
 from src.pipeline import PipelineService
 
@@ -43,9 +43,26 @@ app = FastAPI(
 )
 
 FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
+DOCS_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/css", StaticFiles(directory=str(FRONTEND_DIR / "css")), name="css")
 app.mount("/js", StaticFiles(directory=str(FRONTEND_DIR / "js")), name="js")
 app.mount("/artifacts", StaticFiles(directory=str(ARTIFACTS_DIR)), name="artifacts")
+app.mount("/architecture-assets", StaticFiles(directory=str(DOCS_DIR)), name="architecture_assets")
+
+
+@app.get("/architecture", response_class=HTMLResponse)
+def serve_architecture_page() -> HTMLResponse:
+    html = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>System Architecture & Class Diagram</title>
+<style>body{font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;margin:24px auto;max-width:1280px;padding:0 16px;}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:20px;}
+img{max-width:100%;height:auto;border:1px solid #e2e8f0;border-radius:8px;}</style></head>
+<body><h1>System Architecture & Class Diagram</h1>
+<p><a href="/">← Back to Dashboard</a> · <a href="/architecture-assets/architecture.md" target="_blank">View Mermaid Markdown (architecture.md)</a></p>
+<div class="card"><h2>System Architecture</h2><img src="/architecture-assets/system_architecture.png" alt="System Architecture" /></div>
+<div class="card"><h2>Class & Module Diagram</h2><img src="/architecture-assets/class_diagram.png" alt="Class Diagram" /></div>
+</body></html>"""
+    return HTMLResponse(html)
 
 
 class ConfirmMappingRequest(BaseModel):

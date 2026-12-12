@@ -9,6 +9,7 @@ DB_DIR = BASE_DIR / "db"
 ARTIFACTS_DIR = BASE_DIR / "artifacts"
 CHARTS_DIR = ARTIFACTS_DIR / "charts"
 FRONTEND_DIR = BASE_DIR / "frontend"
+DOCS_DIR = BASE_DIR / "docs"
 
 SAMPLE_DATASET_PATH = DATA_DIR / "Placement_Data_Full_Class.csv"
 DEFAULT_DB_PATH = DB_DIR / "placement.db"
@@ -22,5 +23,5 @@ SMALL_SAMPLE_THRESHOLD = 10  # Guardrail 7.3: flag groups with < 10 students
 MAX_LLM_RETRIES = 3  # NFR Reliability: retry SQL/code failures up to 3 times
 
 # Ensure runtime directories exist
-for _dir in (DATA_DIR, DB_DIR, ARTIFACTS_DIR, CHARTS_DIR):
+for _dir in (DATA_DIR, DB_DIR, ARTIFACTS_DIR, CHARTS_DIR, DOCS_DIR):
     _dir.mkdir(parents=True, exist_ok=True)

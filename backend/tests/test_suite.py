@@ -102,6 +102,10 @@ def run_all_tests() -> None:
         assert client.get("/api/export/csv").status_code == 200
         assert client.get("/api/export/model").status_code == 200
         assert client.get("/api/export/audit-log").status_code == 200
+        assert client.get("/architecture").status_code == 200
+        assert client.get("/architecture-assets/system_architecture.png").status_code == 200
+        assert client.get("/architecture-assets/class_diagram.png").status_code == 200
+        assert client.get("/architecture-assets/architecture.md").status_code == 200
 
         # Test upload with target missing via HTTP
         up_resp = client.post(
