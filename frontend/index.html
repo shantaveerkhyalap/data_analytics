@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Placement Analytics & ML Pipeline</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-badge">DBMS + ML</div>
+      <div>
+        <h1>Campus Placement Analytics</h1>
+        <p class="subtitle" id="datasetSubtitle">Loading dataset...</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <label class="btn btn-secondary upload-label" title="Upload your own CSV dataset">
+        Upload CSV
+        <input type="file" id="csvFileInput" accept=".csv" hidden />
+      </label>
+      <button class="btn btn-primary" id="btnLoadSample">Load Kaggle Dataset</button>
+      <div class="dropdown-group">
+        <a class="btn btn-outline" href="/api/export/pdf" target="_blank">Export PDF</a>
+        <a class="btn btn-outline" href="/api/export/csv" target="_blank">CSV</a>
+        <a class="btn btn-outline" href="/api/export/model" target="_blank">Model (.joblib)</a>
+      </div>
+      <button class="btn btn-ghost" id="btnLlmModal" title="Configure optional Claude / Ollama LLM">
+        <span class="dot" id="llmDot"></span>
+        <span id="llmBadgeText">Deterministic SQL Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="subnav">
+    <a href="#sec-overview" class="nav-pill active">Overview & Findings</a>
+    <a href="#sec-charts" class="nav-pill">SQL & Charts</a>
+    <a href="#sec-factors" class="nav-pill">Factor Importance</a>
+    <a href="#sec-ml" class="nav-pill">ML Models & Evaluation</a>
+    <a href="#sec-predict" class="nav-pill">Student Predictor</a>
+    <a href="#sec-ask" class="nav-pill">Ask Data (NL-to-SQL)</a>
+    <a href="#sec-dbms" class="nav-pill">Profile & 3NF DBMS</a>
+  </nav>
+
+  <main class="container">
+    <!-- Alert Banner for Validation / Target Selection / Warnings -->
+    <section id="alertBanner" class="alert-banner hidden"></section>
+
+    <!-- Column Mapping Confirmation Panel (shown when custom CSV needs confirmation or target pick) -->
+    <section id="mappingPanel" class="card hidden">
+      <div class="card-header">
+        <h2>Confirm Dataset Target & Column Mapping</h2>
+        <span class="tag tag-warn">Action Required</span>
+      </div>
+      <p class="muted" id="mappingReason"></p>
+      <div id="mappingFormGrid" class="mapping-grid"></div>
+      <div class="actions-row">
+        <button class="btn btn-primary" id="btnConfirmMapping">Confirm & Run Full Pipeline</button>
+        <button class="btn btn-ghost" id="btnCancelMapping">Cancel</button>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section id="sec-overview" class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Students</span>
+        <strong class="kpi-value" id="kpiTotal">--</strong>
+        <span class="kpi-sub" id="kpiSplit">-- placed / -- unplaced</span>
+      </div>
+      <div class="kpi-card accent-emerald">
+        <span class="kpi-label">Placement Rate</span>
+        <strong class="kpi-value" id="kpiRate">--%</strong>
+        <span class="kpi-sub" id="kpiBaseline">Majority baseline: --%</span>
+      </div>
+      <div class="kpi-card accent-indigo">
+        <span class="kpi-label">Avg Salary (Placed Only)</span>
+        <strong class="kpi-value" id="kpiSalary">--</strong>
+        <span class="kpi-sub" id="kpiSalaryRange">Range: --</span>
+      </div>
+      <div class="kpi-card accent-sky">
+        <span class="kpi-label">Best ML Model Accuracy</span>
+        <strong class="kpi-value" id="kpiModelAcc">--%</strong>
+        <span class="kpi-sub" id="kpiModelMeta">--</span>
+      </div>
+      <div class="kpi-card accent-amber">
+        <span class="kpi-label">Automation & Guardrails</span>
+        <strong class="kpi-value" id="kpiDuration">--s</strong>
+        <span class="kpi-sub" id="kpiGuardrailSummary">Read-only SQL · No leakage</span>
+      </div>
+    </section>
+
+    <!-- Grounded Findings -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Key Analytical Findings</h2>
+          <p class="muted">Plain-English insights strictly grounded in logged read-only SQLite queries (click query tags to inspect SQL)</p>
+        </div>
+        <span class="tag tag-info">Correlation ≠ Causation</span>
+      </div>
+      <div id="findingsGrid" class="findings-grid"></div>
+      <div id="limitationsBox" class="limitations-box"></div>
+    </section>
+
+    <!-- 6 Core Analytical Charts + SQL -->
+    <section id="sec-charts" class="section-block">
+      <div class="section-title-row">
+        <div>
+          <h2>SQL & Visual Analytics</h2>
+          <p class="muted">Every chart is backed by a verified read-only SQL query against the 3NF SQLite database</p>
+        </div>
+      </div>
+      <div id="chartsGrid" class="charts-grid"></div>
+    </section>
+
+    <!-- Factor Importance (Placement vs Salary) -->
+    <section id="sec-factors" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Factor Importance: Placement vs Salary</h2>
+          <p class="muted">Comparing statistical Pearson correlations (with p-values) and ML feature importance</p>
+        </div>
+        <span class="tag tag-ok">Salary strictly on Placed students</span>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3>Drivers of Placement Status</h3>
+          <div id="placementFactorsTable"></div>
+        </div>
+        <div>
+          <h3>Drivers of Salary (Placed Only)</h3>
+          <div id="salaryFactorsTable"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ML Model Evaluation & Confusion Matrix -->
+    <section id="sec-ml" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Machine Learning Model Comparison & Evaluation</h2>
+          <p class="muted" id="mlGuardNote">Stratified 80/20 split + 5-fold CV (seed=42) · Salary & ID excluded to prevent leakage</p>
+        </div>
+        <label class="toggle-chip" title="Risk Register mitigation: Gender is excluded from prediction by default">
+          <input type="checkbox" id="chkIncludeGender" />
+          <span>Include Gender in Predictor</span>
+        </label>
+      </div>
+      <div class="ml-layout">
+        <div class="ml-table-wrap">
+          <div id="mlComparisonTable"></div>
+          <div id="salaryRegBox" class="subcard"></div>
+        </div>
+        <div class="cm-panel">
+          <h3 id="cmTitle">Confusion Matrix</h3>
+          <div id="confusionMatrixViz"></div>
+          <h3 style="margin-top: 16px;">Model Feature Importance</h3>
+          <div id="modelFeatureImp"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Student Placement Predictor (UC3) -->
+    <section id="sec-predict" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Student Placement & Salary Predictor</h2>
+          <p class="muted">Enter a student's academic scores, work experience, skills test score, and branch to estimate placement odds</p>
+        </div>
+        <span class="tag tag-info">Live Inference</span>
+      </div>
+      <div class="predict-layout">
+        <form id="predictForm" class="predict-form">
+          <div class="form-grid">
+            <label>
+              <span>Degree / CGPA % (degree_p)</span>
+              <input type="number" step="0.1" min="0" max="100" name="degree_p" value="68.5" required />
+            </label>
+            <label>
+              <span>10th Grade % (ssc_p)</span>
+              <input type="number" step="0.1" min="0" max="100" name="ssc_p" value="72.0" required />
+            </label>
+            <label>
+              <span>12th Grade % (hsc_p)</span>
+              <input type="number" step="0.1" min="0" max="100" name="hsc_p" value="70.0" required />
+            </label>
+            <label>
+              <span>MBA % (mba_p)</span>
+              <input type="number" step="0.1" min="0" max="100" name="mba_p" value="64.0" required />
+            </label>
+            <label>
+              <span>Skills / Employability Test (etest_p)</span>
+              <input type="number" step="0.1" min="0" max="100" name="etest_p" value="75.0" required />
+            </label>
+            <label>
+              <span>Internships / Work Exp (workex)</span>
+              <select name="workex" id="selWorkex">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </label>
+            <label>
+              <span>Branch / Degree Type (degree_t)</span>
+              <select name="degree_t" id="selDegreeT">
+                <option value="Sci&Tech">Sci&Tech</option>
+                <option value="Comm&Mgmt">Comm&Mgmt</option>
+                <option value="Others">Others</option>
+              </select>
+            </label>
+            <label>
+              <span>MBA Specialisation</span>
+              <select name="specialisation" id="selSpec">
+                <option value="Mkt&Fin">Mkt&Fin</option>
+                <option value="Mkt&HR">Mkt&HR</option>
+              </select>
+            </label>
+            <label>
+              <span>12th Stream (hsc_s)</span>
+              <select name="hsc_s" id="selHscS">
+                <option value="Commerce">Commerce</option>
+                <option value="Science">Science</option>
+                <option value="Arts">Arts</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions-row">
+            <button type="submit" class="btn btn-primary">Predict Placement Probability</button>
+            <button type="button" class="btn btn-ghost" id="btnPresetStrong">Strong Profile</button>
+            <button type="button" class="btn btn-ghost" id="btnPresetRisk">At-Risk Profile</button>
+          </div>
+        </form>
+        <div id="predictResult" class="predict-result">
+          <div class="muted">Submit the form to run live inference.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NL-to-SQL & Safe SQL Console (UC2, AC6) -->
+    <section id="sec-ask" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Ask Your Data (NL-to-SQL & Read-Only SQL Console)</h2>
+          <p class="muted">Ask a question in plain English or run a SELECT query — destructive SQL (DROP, DELETE, UPDATE) is strictly blocked</p>
+        </div>
+        <span class="tag tag-ok">Read-Only SQLite Guardrail</span>
+      </div>
+      <div class="chip-row">
+        <button class="chip" data-q="What is the placement rate by branch?">Placement by branch</button>
+        <button class="chip" data-q="How does salary vary by specialisation?">Salary by specialisation</button>
+        <button class="chip" data-q="What is the placement rate for students with degree_p >= 75?">CGPA >= 75% placement</button>
+        <button class="chip" data-q="Show top 5 highest salaries">Top 5 salaries</button>
+        <button class="chip chip-danger" data-q="DROP TABLE students;">Test Guardrail: DROP TABLE students;</button>
+      </div>
+      <form id="askForm" class="ask-bar">
+        <input type="text" id="askInput" placeholder="e.g., How does work experience affect placement rate and salary?" required />
+        <button type="submit" class="btn btn-primary">Run Query</button>
+      </form>
+      <div id="askOutput" class="ask-output hidden"></div>
+    </section>
+
+    <!-- Data Profile, Mapping & 3NF DBMS Schema -->
+    <section id="sec-dbms" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Data Profile, 3NF DBMS Schema & SQL Audit Log</h2>
+          <p class="muted">Normalized SQLite tables (students, academics, placements) + analytical view & query audit trail</p>
+        </div>
+        <a class="btn btn-outline" href="/api/export/audit-log" target="_blank">Download Audit JSON</a>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3>3NF Relational Tables & Row Counts</h3>
+          <div id="dbmsSchemaBox"></div>
+          <h3 style="margin-top: 16px;">Data Cleaning & Column Mapping</h3>
+          <div id="cleaningMappingBox"></div>
+        </div>
+        <div>
+          <h3>Dataset Profile Summary</h3>
+          <div id="profileTableWrap"></div>
+        </div>
+      </div>
+      <h3 style="margin-top: 18px;">Executed SQL Query Audit Log (AC5 Traceability)</h3>
+      <div id="auditLogTableWrap"></div>
+    </section>
+  </main>
+
+  <!-- LLM Config Modal -->
+  <div id="llmModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3>LLM Orchestrator Configuration</h3>
+        <button class="btn btn-ghost" id="btnCloseLlmModal">✕</button>
+      </div>
+      <p class="muted">Default mode uses deterministic schema-aware SQL & grounded templates with zero API keys needed. Optionally enable Claude API or local Ollama.</p>
+      <form id="llmConfigForm" class="llm-form">
+        <label>
+          <span>Provider</span>
+          <select name="provider" id="llmProviderSelect">
+            <option value="deterministic">Deterministic SQL + Templates (Offline Ready)</option>
+            <option value="anthropic">Anthropic Claude API</option>
+            <option value="ollama">Local Ollama</option>
+          </select>
+        </label>
+        <label>
+          <span>Anthropic API Key (if using Claude)</span>
+          <input type="password" name="anthropic_api_key" placeholder="sk-ant-..." />
+        </label>
+        <label>
+          <span>Ollama Host</span>
+          <input type="text" name="ollama_host" value="http://localhost:11434" />
+        </label>
+        <label>
+          <span>Ollama Model</span>
+          <input type="text" name="ollama_model" value="llama3.1" />
+        </label>
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="chartTooltip" class="chart-tooltip hidden"></div>
+  <script src="/js/app.js"></script>
+</body>
+</html>

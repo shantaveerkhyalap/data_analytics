@@ -1,0 +1,391 @@
+{
+  "random_seed": 42,
+  "train_size": 8000,
+  "test_size": 2000,
+  "total_rows": 10000,
+  "majority_baseline_accuracy": 73.18,
+  "majority_class": "Placed",
+  "best_model_name": "Logistic Regression",
+  "best_model": {
+    "model_name": "Logistic Regression",
+    "cv_accuracy_mean": 100.0,
+    "cv_accuracy_std": 0.0,
+    "cv_f1_mean": 1.0,
+    "test_accuracy": 100.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "roc_auc": 1.0,
+    "confusion_matrix": {
+      "labels": [
+        "Not Placed",
+        "Placed"
+      ],
+      "matrix": [
+        [
+          536,
+          0
+        ],
+        [
+          0,
+          1464
+        ]
+      ],
+      "tn": 536,
+      "fp": 0,
+      "fn": 0,
+      "tp": 1464
+    },
+    "params": {
+      "C": "1.0",
+      "max_iter": "1000",
+      "random_state": "42"
+    }
+  },
+  "comparison": [
+    {
+      "model_name": "Logistic Regression",
+      "cv_accuracy_mean": 100.0,
+      "cv_accuracy_std": 0.0,
+      "cv_f1_mean": 1.0,
+      "test_accuracy": 100.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "labels": [
+          "Not Placed",
+          "Placed"
+        ],
+        "matrix": [
+          [
+            536,
+            0
+          ],
+          [
+            0,
+            1464
+          ]
+        ],
+        "tn": 536,
+        "fp": 0,
+        "fn": 0,
+        "tp": 1464
+      },
+      "params": {
+        "C": "1.0",
+        "max_iter": "1000",
+        "random_state": "42"
+      }
+    },
+    {
+      "model_name": "Decision Tree",
+      "cv_accuracy_mean": 100.0,
+      "cv_accuracy_std": 0.0,
+      "cv_f1_mean": 1.0,
+      "test_accuracy": 100.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "labels": [
+          "Not Placed",
+          "Placed"
+        ],
+        "matrix": [
+          [
+            536,
+            0
+          ],
+          [
+            0,
+            1464
+          ]
+        ],
+        "tn": 536,
+        "fp": 0,
+        "fn": 0,
+        "tp": 1464
+      },
+      "params": {
+        "max_depth": "4",
+        "min_samples_leaf": "4",
+        "random_state": "42"
+      }
+    },
+    {
+      "model_name": "Random Forest",
+      "cv_accuracy_mean": 100.0,
+      "cv_accuracy_std": 0.0,
+      "cv_f1_mean": 1.0,
+      "test_accuracy": 100.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "labels": [
+          "Not Placed",
+          "Placed"
+        ],
+        "matrix": [
+          [
+            536,
+            0
+          ],
+          [
+            0,
+            1464
+          ]
+        ],
+        "tn": 536,
+        "fp": 0,
+        "fn": 0,
+        "tp": 1464
+      },
+      "params": {
+        "max_depth": "6",
+        "min_samples_leaf": "2",
+        "n_estimators": "200",
+        "random_state": "42"
+      }
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "PlacementTraining",
+      "label": "PlacementTraining",
+      "importance": 0.8932,
+      "importance_pct": 89.3
+    },
+    {
+      "feature": "PlacementStatus",
+      "label": "PlacementStatus",
+      "importance": 0.0294,
+      "importance_pct": 2.9
+    },
+    {
+      "feature": "workex",
+      "label": "Internships / Work Exp (workex)",
+      "importance": 0.0181,
+      "importance_pct": 1.8
+    },
+    {
+      "feature": "ExtracurricularActivities",
+      "label": "ExtracurricularActivities",
+      "importance": 0.0108,
+      "importance_pct": 1.1
+    },
+    {
+      "feature": "specialisation",
+      "label": "MBA Specialisation (specialisation)",
+      "importance": 0.0108,
+      "importance_pct": 1.1
+    },
+    {
+      "feature": "HSC_Marks",
+      "label": "HSC_Marks",
+      "importance": 0.0105,
+      "importance_pct": 1.0
+    },
+    {
+      "feature": "Projects",
+      "label": "Projects",
+      "importance": 0.0064,
+      "importance_pct": 0.6
+    },
+    {
+      "feature": "Internships",
+      "label": "Internships",
+      "importance": 0.0048,
+      "importance_pct": 0.5
+    },
+    {
+      "feature": "AptitudeTestScore",
+      "label": "AptitudeTestScore",
+      "importance": 0.0038,
+      "importance_pct": 0.4
+    },
+    {
+      "feature": "etest_p",
+      "label": "Skills / Employability Test (etest_p)",
+      "importance": 0.0038,
+      "importance_pct": 0.4
+    },
+    {
+      "feature": "StudentID",
+      "label": "StudentID",
+      "importance": 0.002,
+      "importance_pct": 0.2
+    },
+    {
+      "feature": "Workshops/Certifications",
+      "label": "Workshops/Certifications",
+      "importance": 0.0017,
+      "importance_pct": 0.2
+    },
+    {
+      "feature": "CGPA",
+      "label": "CGPA",
+      "importance": 0.0014,
+      "importance_pct": 0.1
+    },
+    {
+      "feature": "degree_p",
+      "label": "Degree / CGPA % (degree_p)",
+      "importance": 0.0014,
+      "importance_pct": 0.1
+    },
+    {
+      "feature": "degree_t",
+      "label": "Branch / Degree Type (degree_t)",
+      "importance": 0.0014,
+      "importance_pct": 0.1
+    },
+    {
+      "feature": "SSC_Marks",
+      "label": "SSC_Marks",
+      "importance": 0.0003,
+      "importance_pct": 0.0
+    },
+    {
+      "feature": "SoftSkillsRating",
+      "label": "SoftSkillsRating",
+      "importance": 0.0,
+      "importance_pct": 0.0
+    }
+  ],
+  "rf_feature_importance": [
+    {
+      "feature": "PlacementTraining",
+      "label": "PlacementTraining",
+      "importance": 0.8904,
+      "importance_pct": 89.0
+    },
+    {
+      "feature": "PlacementStatus",
+      "label": "PlacementStatus",
+      "importance": 0.0268,
+      "importance_pct": 2.7
+    },
+    {
+      "feature": "ExtracurricularActivities",
+      "label": "ExtracurricularActivities",
+      "importance": 0.0264,
+      "importance_pct": 2.6
+    },
+    {
+      "feature": "specialisation",
+      "label": "MBA Specialisation (specialisation)",
+      "importance": 0.0227,
+      "importance_pct": 2.3
+    },
+    {
+      "feature": "HSC_Marks",
+      "label": "HSC_Marks",
+      "importance": 0.0095,
+      "importance_pct": 0.9
+    },
+    {
+      "feature": "SSC_Marks",
+      "label": "SSC_Marks",
+      "importance": 0.0049,
+      "importance_pct": 0.5
+    },
+    {
+      "feature": "AptitudeTestScore",
+      "label": "AptitudeTestScore",
+      "importance": 0.0047,
+      "importance_pct": 0.5
+    },
+    {
+      "feature": "Projects",
+      "label": "Projects",
+      "importance": 0.0042,
+      "importance_pct": 0.4
+    },
+    {
+      "feature": "etest_p",
+      "label": "Skills / Employability Test (etest_p)",
+      "importance": 0.0039,
+      "importance_pct": 0.4
+    },
+    {
+      "feature": "degree_t",
+      "label": "Branch / Degree Type (degree_t)",
+      "importance": 0.0017,
+      "importance_pct": 0.2
+    },
+    {
+      "feature": "degree_p",
+      "label": "Degree / CGPA % (degree_p)",
+      "importance": 0.0012,
+      "importance_pct": 0.1
+    },
+    {
+      "feature": "CGPA",
+      "label": "CGPA",
+      "importance": 0.0011,
+      "importance_pct": 0.1
+    },
+    {
+      "feature": "StudentID",
+      "label": "StudentID",
+      "importance": 0.0009,
+      "importance_pct": 0.1
+    },
+    {
+      "feature": "SoftSkillsRating",
+      "label": "SoftSkillsRating",
+      "importance": 0.0007,
+      "importance_pct": 0.1
+    },
+    {
+      "feature": "workex",
+      "label": "Internships / Work Exp (workex)",
+      "importance": 0.0005,
+      "importance_pct": 0.0
+    },
+    {
+      "feature": "Internships",
+      "label": "Internships",
+      "importance": 0.0003,
+      "importance_pct": 0.0
+    },
+    {
+      "feature": "Workshops/Certifications",
+      "label": "Workshops/Certifications",
+      "importance": 0.0002,
+      "importance_pct": 0.0
+    }
+  ],
+  "features_used": [
+    "StudentID",
+    "CGPA",
+    "Internships",
+    "Projects",
+    "Workshops/Certifications",
+    "AptitudeTestScore",
+    "SoftSkillsRating",
+    "SSC_Marks",
+    "HSC_Marks",
+    "degree_p",
+    "etest_p",
+    "degree_t",
+    "ExtracurricularActivities",
+    "PlacementTraining",
+    "PlacementStatus",
+    "workex",
+    "specialisation"
+  ],
+  "excluded_for_leakage": [
+    "salary",
+    "sl_no",
+    "status"
+  ],
+  "gender_excluded": true,
+  "fairness_note": "Gender is analysed in EDA/SQL for equity visibility but excluded from the predictive model to prevent demographic bias.",
+  "model_artifact_path": "C:\\Users\\appus\\Downloads\\Placement_project\\artifacts\\placement_model.joblib"
+}

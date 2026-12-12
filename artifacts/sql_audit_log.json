@@ -1,0 +1,307 @@
+[
+  {
+    "query_id": "Q1_overall",
+    "question": "What is the overall placement rate and placed salary summary?",
+    "sql": "SELECT\n                COUNT(*) AS total_students,\n                SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) AS placed_count,\n                SUM(CASE WHEN p.status = 'Not Placed' THEN 1 ELSE 0 END) AS unplaced_count,\n                ROUND(100.0 * SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS placement_rate_pct,\n                ROUND(AVG(CASE WHEN p.status = 'Placed' THEN p.salary END), 0) AS avg_placed_salary,\n                ROUND(MIN(CASE WHEN p.status = 'Placed' THEN p.salary END), 0) AS min_placed_salary,\n                ROUND(MAX(CASE WHEN p.status = 'Placed' THEN p.salary END), 0) AS max_placed_salary\n            FROM placements p",
+    "row_count": 1,
+    "execution_ms": 0.64,
+    "small_sample_warnings": [],
+    "sample_rows": [
+      {
+        "total_students": 215,
+        "placed_count": 148,
+        "unplaced_count": 67,
+        "placement_rate_pct": 68.84,
+        "avg_placed_salary": 288655.0,
+        "min_placed_salary": 200000.0,
+        "max_placed_salary": 940000.0
+      }
+    ],
+    "timestamp": "2026-12-11T05:55:13.308009+00:00"
+  },
+  {
+    "query_id": "Q1_gender",
+    "question": "What is the placement rate by gender?",
+    "sql": "SELECT\n                s.gender,\n                COUNT(*) AS total_students,\n                SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) AS placed_count,\n                ROUND(100.0 * SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS placement_rate_pct\n            FROM students s\n            JOIN placements p ON s.student_id = p.student_id\n            GROUP BY s.gender\n            ORDER BY placement_rate_pct DESC",
+    "row_count": 2,
+    "execution_ms": 0.57,
+    "small_sample_warnings": [],
+    "sample_rows": [
+      {
+        "gender": "M",
+        "total_students": 139,
+        "placed_count": 100,
+        "placement_rate_pct": 71.94
+      },
+      {
+        "gender": "F",
+        "total_students": 76,
+        "placed_count": 48,
+        "placement_rate_pct": 63.16
+      }
+    ],
+    "timestamp": "2026-12-11T05:55:13.313012+00:00"
+  },
+  {
+    "query_id": "Q1_branch_specialisation",
+    "question": "What is the placement rate by branch (degree_t) and specialisation?",
+    "sql": "SELECT\n                a.degree_t,\n                a.specialisation,\n                COUNT(*) AS total_students,\n                SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) AS placed_count,\n                ROUND(100.0 * SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS placement_rate_pct\n            FROM academics a\n            JOIN placements p ON a.student_id = p.student_id\n            GROUP BY a.degree_t, a.specialisation\n            ORDER BY placement_rate_pct DESC, total_students DESC",
+    "row_count": 6,
+    "execution_ms": 0.86,
+    "small_sample_warnings": [
+      "Small sample warning (n=4 < 10) for degree_t=Others, specialisation=Mkt&Fin; interpret with caution.",
+      "Small sample warning (n=7 < 10) for degree_t=Others, specialisation=Mkt&HR; interpret with caution."
+    ],
+    "sample_rows": [
+      {
+        "degree_t": "Sci&Tech",
+        "specialisation": "Mkt&Fin",
+        "total_students": 30,
+        "placed_count": 25,
+        "placement_rate_pct": 83.33
+      },
+      {
+        "degree_t": "Comm&Mgmt",
+        "specialisation": "Mkt&Fin",
+        "total_students": 86,
+        "placed_count": 68,
+        "placement_rate_pct": 79.07
+      },
+      {
+        "degree_t": "Comm&Mgmt",
+        "specialisation": "Mkt&HR",
+        "total_students": 59,
+        "placed_count": 34,
+        "placement_rate_pct": 57.63
+      },
+      {
+        "degree_t": "Sci&Tech",
+        "specialisation": "Mkt&HR",
+        "total_students": 29,
+        "placed_count": 16,
+        "placement_rate_pct": 55.17
+      },
+      {
+        "degree_t": "Others",
+        "specialisation": "Mkt&Fin",
+        "total_students": 4,
+        "placed_count": 2,
+        "placement_rate_pct": 50.0
+      }
+    ],
+    "timestamp": "2026-12-11T05:55:13.317529+00:00"
+  },
+  {
+    "query_id": "Q2_academic_placed_vs_unplaced",
+    "question": "What is the average CGPA/academic percentage of placed versus unplaced students?",
+    "sql": "SELECT\n                p.status,\n                COUNT(*) AS total_students,\n                ROUND(AVG(a.ssc_p), 2) AS avg_ssc_p,\n                ROUND(AVG(a.hsc_p), 2) AS avg_hsc_p,\n                ROUND(AVG(a.degree_p), 2) AS avg_degree_p,\n                ROUND(AVG(a.mba_p), 2) AS avg_mba_p,\n                ROUND(AVG(a.etest_p), 2) AS avg_etest_p\n            FROM academics a\n            JOIN placements p ON a.student_id = p.student_id\n            GROUP BY p.status",
+    "row_count": 2,
+    "execution_ms": 0.88,
+    "small_sample_warnings": [],
+    "sample_rows": [
+      {
+        "status": "Not Placed",
+        "total_students": 67,
+        "avg_ssc_p": 57.54,
+        "avg_hsc_p": 58.4,
+        "avg_degree_p": 61.13,
+        "avg_mba_p": 61.61,
+        "avg_etest_p": 69.59
+      },
+      {
+        "status": "Placed",
+        "total_students": 148,
+        "avg_ssc_p": 71.72,
+        "avg_hsc_p": 69.93,
+        "avg_degree_p": 68.74,
+        "avg_mba_p": 62.58,
+        "avg_etest_p": 73.24
+      }
+    ],
+    "timestamp": "2026-12-11T05:55:13.321532+00:00"
+  },
+  {
+    "query_id": "Q3_workex_impact",
+    "question": "How does work experience (internships) affect placement rate and salary?",
+    "sql": "SELECT\n                s.workex,\n                COUNT(*) AS total_students,\n                SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) AS placed_count,\n                ROUND(100.0 * SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS placement_rate_pct,\n                ROUND(AVG(CASE WHEN p.status = 'Placed' THEN p.salary END), 0) AS avg_placed_salary\n            FROM students s\n            JOIN placements p ON s.student_id = p.student_id\n            GROUP BY s.workex\n            ORDER BY placement_rate_pct DESC",
+    "row_count": 2,
+    "execution_ms": 0.69,
+    "small_sample_warnings": [],
+    "sample_rows": [
+      {
+        "workex": "Yes",
+        "total_students": 74,
+        "placed_count": 64,
+        "placement_rate_pct": 86.49,
+        "avg_placed_salary": 303266.0
+      },
+      {
+        "workex": "No",
+        "total_students": 141,
+        "placed_count": 84,
+        "placement_rate_pct": 59.57,
+        "avg_placed_salary": 277524.0
+      }
+    ],
+    "timestamp": "2026-12-11T05:55:13.326050+00:00"
+  },
+  {
+    "query_id": "Q4_etest_bands",
+    "question": "How does the employability test score (skills proxy) relate to placement?",
+    "sql": "SELECT\n                CASE\n                    WHEN a.etest_p < 60 THEN '< 60%'\n                    WHEN a.etest_p < 75 THEN '60% - 74.9%'\n                    WHEN a.etest_p < 85 THEN '75% - 84.9%'\n                    ELSE '85%+'\n                END AS score_band,\n                COUNT(*) AS total_students,\n                SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) AS placed_count,\n                ROUND(100.0 * SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS placement_rate_pct,\n                ROUND(AVG(CASE WHEN p.status = 'Placed' THEN p.salary END), 0) AS avg_placed_salary\n            FROM academics a\n            JOIN placements p ON a.student_id = p.student_id\n            GROUP BY score_band\n            ORDER BY MIN(a.etest_p) ASC",
+    "row_count": 4,
+    "execution_ms": 0.87,
+    "small_sample_warnings": [],
+    "sample_rows": [
+      {
+        "score_band": "< 60%",
+        "total_students": 45,
+        "placed_count": 31,
+        "placement_rate_pct": 68.89,
+        "avg_placed_salary": 275290.0
+      },
+      {
+        "score_band": "60% - 74.9%",
+        "total_students": 81,
+        "placed_count": 51,
+        "placement_rate_pct": 62.96,
+        "avg_placed_salary": 268725.0
+      },
+      {
+        "score_band": "75% - 84.9%",
+        "total_students": 41,
+        "placed_count": 28,
+        "placement_rate_pct": 68.29,
+        "avg_placed_salary": 320321.0
+      },
+      {
+        "score_band": "85%+",
+        "total_students": 48,
+        "placed_count": 38,
+        "placement_rate_pct": 79.17,
+        "avg_placed_salary": 302974.0
+      }
+    ],
+    "timestamp": "2026-12-11T05:55:13.331047+00:00"
+  },
+  {
+    "query_id": "Q5_salary_by_branch_spec",
+    "question": "How does salary vary by branch and specialisation among placed students?",
+    "sql": "SELECT\n                a.degree_t,\n                a.specialisation,\n                COUNT(*) AS placed_count,\n                ROUND(AVG(p.salary), 0) AS avg_salary,\n                ROUND(MIN(p.salary), 0) AS min_salary,\n                ROUND(MAX(p.salary), 0) AS max_salary\n            FROM academics a\n            JOIN placements p ON a.student_id = p.student_id\n            WHERE p.status = 'Placed' AND p.salary IS NOT NULL\n            GROUP BY a.degree_t, a.specialisation\n            ORDER BY avg_salary DESC",
+    "row_count": 6,
+    "execution_ms": 0.86,
+    "small_sample_warnings": [
+      "Small sample warning (n=2 < 10) for degree_t=Others, specialisation=Mkt&Fin; interpret with caution.",
+      "Small sample warning (n=3 < 10) for degree_t=Others, specialisation=Mkt&HR; interpret with caution."
+    ],
+    "sample_rows": [
+      {
+        "degree_t": "Sci&Tech",
+        "specialisation": "Mkt&Fin",
+        "placed_count": 25,
+        "avg_salary": 322720.0,
+        "min_salary": 200000.0,
+        "max_salary": 690000.0
+      },
+      {
+        "degree_t": "Sci&Tech",
+        "specialisation": "Mkt&HR",
+        "placed_count": 16,
+        "avg_salary": 301938.0,
+        "min_salary": 210000.0,
+        "max_salary": 450000.0
+      },
+      {
+        "degree_t": "Others",
+        "specialisation": "Mkt&Fin",
+        "placed_count": 2,
+        "avg_salary": 300000.0,
+        "min_salary": 240000.0,
+        "max_salary": 360000.0
+      },
+      {
+        "degree_t": "Comm&Mgmt",
+        "specialisation": "Mkt&Fin",
+        "placed_count": 68,
+        "avg_salary": 290044.0,
+        "min_salary": 200000.0,
+        "max_salary": 940000.0
+      },
+      {
+        "degree_t": "Others",
+        "specialisation": "Mkt&HR",
+        "placed_count": 3,
+        "avg_salary": 267333.0,
+        "min_salary": 250000.0,
+        "max_salary": 300000.0
+      }
+    ],
+    "timestamp": "2026-12-11T05:55:13.336047+00:00"
+  },
+  {
+    "query_id": "Q5_salary_by_gender",
+    "question": "How does salary vary by gender among placed students?",
+    "sql": "SELECT\n                s.gender,\n                COUNT(*) AS placed_count,\n                ROUND(AVG(p.salary), 0) AS avg_salary,\n                ROUND(MIN(p.salary), 0) AS min_salary,\n                ROUND(MAX(p.salary), 0) AS max_salary\n            FROM students s\n            JOIN placements p ON s.student_id = p.student_id\n            WHERE p.status = 'Placed' AND p.salary IS NOT NULL\n            GROUP BY s.gender\n            ORDER BY avg_salary DESC",
+    "row_count": 2,
+    "execution_ms": 0.62,
+    "small_sample_warnings": [],
+    "sample_rows": [
+      {
+        "gender": "M",
+        "placed_count": 100,
+        "avg_salary": 298910.0,
+        "min_salary": 200000.0,
+        "max_salary": 940000.0
+      },
+      {
+        "gender": "F",
+        "placed_count": 48,
+        "avg_salary": 267292.0,
+        "min_salary": 200000.0,
+        "max_salary": 650000.0
+      }
+    ],
+    "timestamp": "2026-12-11T05:55:13.340563+00:00"
+  },
+  {
+    "query_id": "Q6_cgpa_bands",
+    "question": "How does Degree/CGPA band affect placement rate and salary?",
+    "sql": "SELECT\n                CASE\n                    WHEN a.degree_p < 60 THEN '< 60%'\n                    WHEN a.degree_p < 70 THEN '60% - 69.9%'\n                    WHEN a.degree_p < 80 THEN '70% - 79.9%'\n                    ELSE '80%+'\n                END AS cgpa_band,\n                COUNT(*) AS total_students,\n                SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) AS placed_count,\n                ROUND(100.0 * SUM(CASE WHEN p.status = 'Placed' THEN 1 ELSE 0 END) / COUNT(*), 2) AS placement_rate_pct,\n                ROUND(AVG(CASE WHEN p.status = 'Placed' THEN p.salary END), 0) AS avg_placed_salary\n            FROM academics a\n            JOIN placements p ON a.student_id = p.student_id\n            GROUP BY cgpa_band\n            ORDER BY MIN(a.degree_p) ASC",
+    "row_count": 4,
+    "execution_ms": 0.87,
+    "small_sample_warnings": [
+      "Small sample warning (n=8 < 10) for cgpa_band=80%+, placement_rate_pct=100.0; interpret with caution."
+    ],
+    "sample_rows": [
+      {
+        "cgpa_band": "< 60%",
+        "total_students": 40,
+        "placed_count": 12,
+        "placement_rate_pct": 30.0,
+        "avg_placed_salary": 282583.0
+      },
+      {
+        "cgpa_band": "60% - 69.9%",
+        "total_students": 111,
+        "placed_count": 78,
+        "placement_rate_pct": 70.27,
+        "avg_placed_salary": 290667.0
+      },
+      {
+        "cgpa_band": "70% - 79.9%",
+        "total_students": 56,
+        "placed_count": 50,
+        "placement_rate_pct": 89.29,
+        "avg_placed_salary": 290360.0
+      },
+      {
+        "cgpa_band": "80%+",
+        "total_students": 8,
+        "placed_count": 8,
+        "placement_rate_pct": 100.0,
+        "avg_placed_salary": 267500.0
+      }
+    ],
+    "timestamp": "2026-12-11T05:55:13.345576+00:00"
+  }
+]
